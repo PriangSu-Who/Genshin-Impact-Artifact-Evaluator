@@ -2,6 +2,10 @@
 
 A single-page, browser-based tool for evaluating Genshin Impact 5-star artifacts, planning upgrades, and reviewing equipped builds. The app runs from `index.html`; no build step or server-side account is required.
 
+> **Quick tip:** Start with **New Artifact (+0)** for a fresh drop, or **Leveled (+4 to +20)** for one you have already upgraded.
+
+**Remember:** The score is a guide—choose the piece that best fits your character and build.
+
 ## Features
 
 - Evaluate artifact Crit Value (CV), useful Roll Value (RV), and substat roll validity.
@@ -12,6 +16,17 @@ A single-page, browser-based tool for evaluating Genshin Impact 5-star artifacts
 - Import equipped artifacts from a Genshin Optimizer (GOOD) JSON export.
 - Add custom characters and choose a light or dark theme.
 
+## Quick tutorial
+
+1. **Choose a character.** Select a character preset near the top of the page, or keep the default if you only want a general artifact check. The preset helps tailor useful-substat and build recommendations.
+2. **Choose the artifact workflow.** Select **New Artifact (+0)** for a fresh piece, or **Leveled (+4 to +20)** for an artifact that already has upgrades. Choose its slot, main stat, set, and whether it started with three or four substats when those controls are shown.
+3. **Enter its substats.** For each of the four substat rows, choose the stat and enter its displayed value. Use the row controls to adjust values, and mark useful stats as appropriate. The page updates the evaluation as you edit.
+4. **Read the result.** Review CV, useful RV, roll-validity feedback, and the character/build context. For a fresh artifact, the +4 preview and CV odds can help decide whether to keep leveling it.
+5. **Plan or simulate upgrades.** For a leveled piece with remaining upgrades, use the upgrade planner or enable the roll simulator to preview possible outcomes up to +20. Simulation is a preview; apply it to the editor only when you want to use those projected values.
+6. **Save and compare.** Save a piece to the character build or artifact inventory, then use the comparison tools to weigh candidates. Work is autosaved in this browser's local storage.
+
+**Already have your artifacts in Genshin Optimizer?** Choose **Import GOOD**, paste or select a GOOD JSON export, then choose a character to import. Only equipped 5-star artifacts with recognized slots are imported; the dialog reports skipped or duplicate entries. Review the imported build before relying on its evaluation.
+
 ## Run locally
 
 1. Download or clone this repository.
@@ -19,15 +34,6 @@ A single-page, browser-based tool for evaluating Genshin Impact 5-star artifacts
 3. Use the controls in the page to select a character and artifact, enter its stats, and review the evaluation or upgrade preview.
 
 Some browser features may behave differently when opening a file directly (`file://`). If local persistence or browser security restrictions cause problems, serve the folder over localhost instead.
-
-## Publish with GitHub Pages
-
-This is a static site and does not require a build pipeline:
-
-1. Push the repository to GitHub.
-2. In the repository, open **Settings → Pages**.
-3. Choose **Deploy from a branch**, select the branch to publish and its root (`/`) folder, then save.
-4. Open the Pages URL GitHub provides; it serves `index.html` as the site entry point.
 
 ## Browser storage and privacy
 
