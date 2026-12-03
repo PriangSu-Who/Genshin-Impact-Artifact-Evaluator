@@ -38,11 +38,21 @@
       --panel-bg: rgba(15, 20, 34, 0.96);
       --panel-border: #334155;
     }
-    html[data-theme="light"] { --page-bg:#f1f5f9; --page-fg:#172033; --panel-bg:rgba(255,255,255,.97); --panel-border:#94a3b8; --glow-primary:rgba(168,85,247,.08); --glow-secondary:rgba(245,158,11,.07); color-scheme:light; }
+    html[data-theme="light"] { --page-bg:#f1f5f9; --page-fg:#172033; --panel-bg:rgba(255,255,255,.97); --panel-border:#cbd5e1; --glow-primary:rgba(168,85,247,.08); --glow-secondary:rgba(245,158,11,.07); color-scheme:light; }
     html[data-theme="light"] body { color:var(--page-fg); }
+    html[data-theme="light"] ::-webkit-scrollbar-track { background:#e2e8f0; }
+    html[data-theme="light"] ::-webkit-scrollbar-thumb { background:#94a3b8; }
+    html[data-theme="light"] ::-webkit-scrollbar-thumb:hover { background:#64748b; }
     html[data-theme="light"] :is(.bg-obsidian-900,.bg-obsidian-900\/90,.bg-obsidian-900\/95,.bg-obsidian-900\/70,.bg-obsidian-950,.bg-obsidian-950\/80,.bg-obsidian-950\/60,.bg-obsidian-950\/50) { background-color:var(--panel-bg)!important; }
     html[data-theme="light"] :is(.text-white,.text-slate-100,.text-slate-200,.text-slate-300,.text-slate-400) { color:var(--page-fg)!important; }
     html[data-theme="light"] :is(.border-slate-800,.border-slate-700,.border-slate-700\/80) { border-color:var(--panel-border)!important; }
+    html[data-theme="light"] :is(input,select,textarea) { color:#172033; background-color:#fff; border-color:#cbd5e1; }
+    html[data-theme="light"] :is(input,select,textarea)::placeholder { color:#64748b; opacity:1; }
+    html[data-theme="light"] #substatRows .sub-step-controls button { color:#334155; background:#f8fafc; border-color:#cbd5e1; }
+    html[data-theme="light"] #substatRows .sub-step-controls button:hover:not(:disabled) { color:#713f12; background:#fef3c7; border-color:#d97706; }
+    html[data-theme="light"] #substatRows .sub-step-controls button:active:not(:disabled) { background:#fde68a; }
+    html[data-theme="light"] :where(button,input,select,textarea,a):focus-visible { outline-color:#b45309; box-shadow:0 0 0 4px rgba(217,119,6,.2); }
+    html[data-theme="light"] select option { color:#172033; background:#fff; }
     body {
       background-color: var(--page-bg);
       background-image:
