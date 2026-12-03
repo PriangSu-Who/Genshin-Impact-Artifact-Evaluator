@@ -4,6 +4,8 @@ A single-page, browser-based tool for evaluating Genshin Impact 5-star artifacts
 
 > **Quick tip:** Start with **New Artifact (+0)** for a fresh drop, or **Leveled (+4 to +20)** for one you have already upgraded.
 
+**Remember:** The score is a guide—choose the piece that best fits your character and build.
+
 ## Features
 
 - Evaluate artifact Crit Value (CV), useful Roll Value (RV), and substat roll validity.
@@ -32,15 +34,6 @@ A single-page, browser-based tool for evaluating Genshin Impact 5-star artifacts
 3. Use the controls in the page to select a character and artifact, enter its stats, and review the evaluation or upgrade preview.
 
 Some browser features may behave differently when opening a file directly (`file://`). If local persistence or browser security restrictions cause problems, serve the folder over localhost instead.
-
-## Publish with GitHub Pages
-
-This is a static site and does not require a build pipeline:
-
-1. Push the repository to GitHub.
-2. In the repository, open **Settings → Pages**.
-3. Choose **Deploy from a branch**, select the branch to publish and its root (`/`) folder, then save.
-4. Open the Pages URL GitHub provides; it serves `index.html` as the site entry point.
 
 ## Browser storage and privacy
 
