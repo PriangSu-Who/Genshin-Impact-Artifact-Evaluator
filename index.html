@@ -246,7 +246,7 @@
 
         <div class="flex flex-wrap items-center gap-2">
           <div id="charSearchWrap" class="relative flex-1 sm:flex-none sm:w-56">
-            <input
+            <input aria-label="Search characters by name, element, or role"
               type="text"
               id="charSearchInput"
               placeholder="Search character or role..."
@@ -319,8 +319,8 @@
               <span class="text-xs font-bold uppercase tracking-wider text-slate-300 icon-label"><svg class="ui-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3 4 7v10l8 4 8-4V7z"/><path d="m4 7 8 4 8-4"/></svg>1. Artifact Set</span>
               <span id="artifactSetBadge" class="px-2 py-0.5 rounded-md text-[11px] font-bold border"></span>
             </div>
-            <div id="recSetType" class="mb-2.5 px-3 py-2 rounded-lg bg-emerald-500/10 border border-emerald-500/30 text-xs font-semibold text-emerald-200"></div>
-            <div id="recSetChips" class="mb-2.5 flex flex-wrap items-center gap-1.5"></div>
+            <div id="recSetType" class="mb-2.5 px-3 py-2 rounded-lg bg-emerald-500/10 border border-emerald-500/30 text-xs font-semibold text-emerald-200" aria-live="polite"></div>
+            <div id="recSetChips" class="mb-2.5 flex flex-wrap items-center gap-1.5" role="group" aria-label="Recommended artifact sets"></div>
             <div class="inline-flex p-0.5 rounded-xl bg-obsidian-950 border border-slate-800 mb-2.5">
               <button type="button" id="setType4pcBtn">4pc</button>
               <button type="button" id="setType2pcBtn">2pc + 2pc</button>
@@ -1279,28 +1279,15 @@
 
     function getRecommendedSetInfo(charObj) {
       if (!charObj || charObj.id === 'custom') {
-        return { sets: [], priority: 'medium', note: 'Select a character preset to see recommended core artifact sets.' };
+        return { mode: '4pc', options: [], sets: [], priority: 'medium', note: 'Select a character preset to see recommended core artifact sets.' };
       }
-      if (CHAR_CORE_SETS[charObj.id]) return CHAR_CORE_SETS[charObj.id];
-      if (charObj.focus === 'support') {
-        if (charObj.el === 'anemo') return { sets: ['vv'], priority: 'high', note: '4pc Viridescent Venerer gives 40% Elemental RES Shred.' };
-        if (charObj.el === 'dendro') return { sets: ['deepwood'], priority: 'high', note: '4pc Deepwood Memories gives 30% Dendro RES Shred.' };
-        return { sets: ['noblesse', 'totm', 'eosf'], priority: 'medium', note: '4pc Noblesse, Tenacity, or Emblem provides strong team utility.' };
+      if (CHAR_CORE_SETS[charObj.id]) {
+        const info = CHAR_CORE_SETS[charObj.id];
+        if (!info.options) info.options = info.sets.map(set => ({ set, tag: info.labels && info.labels[set] || '' }));
+        info.mode = info.mode || (charObj.id === 'nilou' ? '2pc2pc' : '4pc');
+        return info;
       }
-      const elDefaults = {
-        pyro: ['cwof', 'mh'],
-        hydro: ['mh', 'nymph', 'eosf'],
-        anemo: ['dpc', 'mh'],
-        electro: ['tf', 'gilded', 'eosf'],
-        dendro: ['gilded', 'deepwood'],
-        cryo: ['blizzard', 'mh'],
-        geo: ['husk', 'nighttime'],
-      };
-      return {
-        sets: elDefaults[charObj.el] || ['eosf', 'mh'],
-        priority: 'medium',
-        note: 'Recommended 4pc core set for this archetype; cracked 2pc+2pc sets can compete if substats are much stronger.'
-      };
+      return { mode: '4pc', sets: [], options: [], priority: 'medium', note: 'No verified recommendation is available for this character yet.' };
     }
 
     // =========================================================================
@@ -2324,11 +2311,10 @@ function setOptionsHtml(sel, recSets) {
     }
 
     function getRecommendedBuildText(info, ch) {
-      const sets = info.sets || [], n = id => ARTIFACT_SET_MAP[id];
-      if (ch.id === 'custom' || !sets.length) return 'Pick any set. Select a character preset to see a recommendation.';
-      if (info.labels) return 'Recommended 4pc options: ' + sets.map(id => n(id) + (info.labels[id] ? ' (' + info.labels[id] + ')' : '')).join(' · ');
-      if (info.priority === 'high') return `Recommended: 4pc ${n(sets[0])}${sets[1] ? ' (or ' + n(sets[1]) + ')' : ''}`;
-      return `Recommended: 4pc ${n(sets[0])}${sets[1] ? ' · 2pc + 2pc alternative: ' + n(sets[0]) + ' + ' + n(sets[1]) : ''}`;
+      const options = info.options || [], n = id => ARTIFACT_SET_MAP[id];
+      if (ch.id === 'custom' || !options.length) return 'Pick any set. Select a character preset to see a recommendation.';
+      const label = info.mode === '2pc2pc' ? 'Recommended 2pc + 2pc options: ' : 'Recommended 4pc options: ';
+      return label + options.map(option => n(option.set) + (option.tag ? ' (' + option.tag + ')' : '')).join(' · ');
     }
 
     function remapSet(oldId, newId) {
@@ -2353,18 +2339,18 @@ function applySets(a, b) {
     }
 
     function renderSetSection(ch, info) {
-      const recSets = info.sets || [], is2 = state.targetBuildMode === '2pc2pc';
+      const options = info.options || [], recSets = options.map(option => option.set), is2 = state.targetBuildMode === '2pc2pc';
       [['setType4pcBtn', !is2], ['setType2pcBtn', is2]].forEach(([id, on]) => {
         document.getElementById(id).className = `px-3.5 py-1.5 rounded-lg text-xs font-bold transition cursor-pointer ${on ? 'bg-amber-500 text-obsidian-950' : 'text-slate-400 hover:text-slate-200'}`;
       });
       document.getElementById('recSetType').textContent = getRecommendedBuildText(info, ch);
-      const chips = document.getElementById('recSetChips'), rs = recSets.slice(0, 4);
+      const chips = document.getElementById('recSetChips'), rs = options.slice(0, 4);
       chips.innerHTML = !rs.length ? '' : '<span class="text-[11px] font-semibold text-slate-400">Quick select:</span>' +
-        '<button type="button" data-qs="all" class="px-2.5 py-1 rounded-lg text-[11px] font-bold bg-emerald-500/15 text-emerald-300 border border-emerald-500/40 hover:bg-emerald-500/25 cursor-pointer">★ Use recommended</button>' +
-        rs.map(id => `<button type="button" data-qs="${id}" class="px-2.5 py-1 rounded-lg text-[11px] font-semibold bg-obsidian-950 text-slate-300 border border-slate-700 hover:border-emerald-500/50 cursor-pointer">${escapeHTML(ARTIFACT_SET_MAP[id])}${info.labels && info.labels[id] ? ' · ' + escapeHTML(info.labels[id]) : ''}</button>`).join('');
+        `<button type="button" data-qs="all" class="px-2.5 py-1 rounded-lg text-[11px] font-bold bg-emerald-500/15 text-emerald-300 border border-emerald-500/40 hover:bg-emerald-500/25 cursor-pointer">★ Use recommended</button>` +
+        rs.map(option => { const active = option.set === state.setA || (is2 && option.set === state.setB); return `<button type="button" data-qs="${option.set}" class="px-2.5 py-1 rounded-lg text-[11px] font-semibold ${active ? 'bg-amber-500/20 text-amber-300 border-amber-400/70' : 'bg-obsidian-950 text-slate-300 border-slate-700'} border hover:border-emerald-500/50 cursor-pointer" aria-pressed="${active}">${escapeHTML(ARTIFACT_SET_MAP[option.set])}${option.tag ? ' · ' + escapeHTML(option.tag) : ''}</button>`; }).join('');
       chips.querySelectorAll('button').forEach(b => b.addEventListener('click', () => {
         const id = b.dataset.qs;
-        if (id === 'all') applySets(rs[0], is2 ? (rs[1] || state.setB) : state.setB);
+        if (id === 'all') applySets(rs[0].set, is2 ? (rs[1] ? rs[1].set : state.setB) : state.setB);
         else if (!is2) applySets(id, state.setB);
         else if (rs.includes(state.setA) && state.setA !== id) applySets(state.setA, id);
         else applySets(id, state.setB);
