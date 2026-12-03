@@ -493,6 +493,7 @@ git commit -m "Add quick-tip callout and update evaluator files"    html[data-th
               Save this piece to evaluate your full 5-piece character build below.
             </div>
             <button type="button" id="copyArtifactJsonBtn" class="px-3 py-2 rounded-xl text-xs font-semibold bg-obsidian-950 hover:bg-obsidian-800 text-slate-300 border border-slate-700 transition cursor-pointer" aria-label="Copy current artifact as JSON">Copy Artifact JSON</button>
+            <button type="button" id="copyArtifactSummaryBtn" class="px-3 py-2 rounded-xl text-xs font-semibold bg-obsidian-950 hover:bg-obsidian-800 text-slate-300 border border-slate-700 transition cursor-pointer" aria-label="Copy current artifact summary">Copy Summary</button>
             <button type="button" id="saveToBuildBtn"
                     class="px-4 py-2 rounded-xl text-xs font-extrabold bg-amber-500 hover:bg-amber-400 text-obsidian-950 shadow-lg shadow-amber-500/20 transition cursor-pointer inline-flex items-center gap-1.5">
               <span class="icon-label"><svg class="ui-icon" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 3h12v18l-6-4-6 4z"/><path d="M12 7v6m-3-3h6"/></svg>Save Piece to Build</span>
@@ -1679,6 +1680,7 @@ const savedBuilds = {};
       return savedBuilds[charId];
     }
 
+    let currentArtifactSummary = '';
     let state = {
       mode: 'new',
       slot: 'flower',
@@ -2795,13 +2797,18 @@ function applySets(a, b) {
       const critDmgVal  = activeSubs.filter(s => s.type === 'crit_dmg').reduce((a, b) => a + b.value, 0);
       const totalCV = critDmgVal + critRateVal * 2;
       const totalUsefulRV = activeSubs.filter(s => s.useful).reduce((a, b) => a + b.rv, 0);
+      currentArtifactSummary = [
+        `${activeChar.name} · ${SLOT_INGAME_NAMES[state.slot] || 'Artifact'} · ${ARTIFACT_SET_MAP[state.artifactSet] || 'Unknown set'}`,
+        `${MAIN_STAT_DEFS[state.mainStat].label} · +${state.mode === 'new' ? 0 : state.level}`,
+        ...activeSubs.filter(sub => sub.value > 0).map(sub => `${SUBSTAT_DEFS[sub.type].label} +${sub.value}${SUBSTAT_DEFS[sub.type].unit}`),
+        `CV ${totalCV.toFixed(1)} · Useful RV ${totalUsefulRV.toFixed(1)}%`,
+      ].join('\n');
 
       const isFixedSlot = state.slot === 'flower' || state.slot === 'feather';
       const recs = getRecommendedMainStats(activeChar, state.slot);
       const isWrongMainStat = !isFixedSlot && state.charId !== 'custom' && !recs.includes(state.mainStat);
 
       renderArtifactCard(allSubs, activeChar, isWrongMainStat);
-
       if (state.mode === 'leveled') {
         evaluateLeveled(activeSubs, totalCV, totalUsefulRV, isSupport, slotCfg, activeChar, isWrongMainStat, recs, validation);
       } else {
@@ -4439,6 +4446,25 @@ function applySets(a, b) {
         }
       }
       window.setTimeout(() => { button.textContent = 'Copy Artifact JSON'; }, 2200);
+    });
+    document.getElementById('copyArtifactSummaryBtn').addEventListener('click', async event => {
+      const button = event.currentTarget;
+      try {
+        await navigator.clipboard.writeText(currentArtifactSummary);
+        button.textContent = 'Copied!';
+      } catch (error) {
+        const fallback = document.createElement('textarea');
+        fallback.value = currentArtifactSummary;
+        fallback.setAttribute('readonly', '');
+        fallback.style.position = 'fixed';
+        fallback.style.opacity = '0';
+        document.body.appendChild(fallback);
+        fallback.select();
+        const copied = document.execCommand('copy');
+        fallback.remove();
+        button.textContent = copied ? 'Copied!' : 'Copy unavailable';
+      }
+      window.setTimeout(() => { button.textContent = 'Copy Summary'; }, 2200);
     });
     shareBuildBtn.addEventListener('click', shareCurrentBuild);
     closeShareFeedback.addEventListener('click', () => shareFeedback.classList.add('hidden'));
