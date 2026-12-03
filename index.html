@@ -494,6 +494,7 @@ git commit -m "Add quick-tip callout and update evaluator files"    html[data-th
             </div>
             <button type="button" id="copyArtifactJsonBtn" class="px-3 py-2 rounded-xl text-xs font-semibold bg-obsidian-950 hover:bg-obsidian-800 text-slate-300 border border-slate-700 transition cursor-pointer" aria-label="Copy current artifact as JSON">Copy Artifact JSON</button>
             <button type="button" id="copyArtifactSummaryBtn" class="px-3 py-2 rounded-xl text-xs font-semibold bg-obsidian-950 hover:bg-obsidian-800 text-slate-300 border border-slate-700 transition cursor-pointer" aria-label="Copy current artifact summary">Copy Summary</button>
+            <button type="button" id="clearArtifactBtn" class="px-3 py-2 rounded-xl text-xs font-semibold bg-obsidian-950 hover:bg-obsidian-800 text-slate-300 border border-slate-700 transition cursor-pointer" aria-label="Clear current artifact editor">Clear Artifact</button>
             <button type="button" id="saveToBuildBtn"
                     class="px-4 py-2 rounded-xl text-xs font-extrabold bg-amber-500 hover:bg-amber-400 text-obsidian-950 shadow-lg shadow-amber-500/20 transition cursor-pointer inline-flex items-center gap-1.5">
               <span class="icon-label"><svg class="ui-icon" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 3h12v18l-6-4-6 4z"/><path d="M12 7v6m-3-3h6"/></svg>Save Piece to Build</span>
@@ -644,7 +645,7 @@ git commit -m "Add quick-tip callout and update evaluator files"    html[data-th
 
           <div class="grid grid-cols-3 gap-3">
             <div class="bg-obsidian-900/90 border border-slate-800 rounded-2xl p-4">
-              <div class="text-[11px] font-semibold text-slate-400 uppercase icon-label"><svg class="ui-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 19h16M6 16l4-5 3 2 5-7"/></svg>Total CV</div>
+              <div class="text-[11px] font-semibold text-slate-400 uppercase icon-label" title="Crit Value = 2 × Crit Rate% + Crit DMG%. It measures only these two substats, not overall character value."><svg class="ui-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 19h16M6 16l4-5 3 2 5-7"/></svg>Total CV ⓘ</div>
               <div id="leveledCV" class="mt-1 text-2xl font-extrabold text-white">0.0</div>
               <div id="leveledCVTarget" class="text-[11px] text-slate-400 mt-0.5">Target: 30+ CV</div>
             </div>
@@ -654,7 +655,7 @@ git commit -m "Add quick-tip callout and update evaluator files"    html[data-th
               <div class="text-[11px] text-slate-400 mt-0.5">KQM Scale</div>
             </div>
             <div class="bg-obsidian-900/90 border border-slate-800 rounded-2xl p-4">
-              <div class="text-[11px] font-semibold text-slate-400 uppercase icon-label"><svg class="ui-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v18M5 8h14M5 16h14"/></svg>Useful RV%</div>
+              <div class="text-[11px] font-semibold text-slate-400 uppercase icon-label" title="Useful Roll Value compares the selected useful substats with a reference roll. It is character-specific and is not an in-game stat."><svg class="ui-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v18M5 8h14M5 16h14"/></svg>Useful RV% ⓘ</div>
               <div id="leveledRV" class="mt-1 text-2xl font-extrabold text-emerald-400">0%</div>
               <div id="leveledRVTarget" class="text-[11px] text-slate-400 mt-0.5">Target: 450%+</div>
             </div>
@@ -4404,6 +4405,15 @@ function applySets(a, b) {
     });
 
     resetBtn.addEventListener('click', () => {
+      state.substats = createEmptySubstats(state.charId, state.mainStat);
+      state.snaps = {};
+      state.presetModified = false;
+      resolveSubstatConflicts();
+      renderCharacterPicker();
+      renderSubstatRows();
+      evaluate();
+    });
+    document.getElementById('clearArtifactBtn').addEventListener('click', () => {
       state.substats = createEmptySubstats(state.charId, state.mainStat);
       state.snaps = {};
       state.presetModified = false;
