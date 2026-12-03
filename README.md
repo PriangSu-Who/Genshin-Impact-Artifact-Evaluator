@@ -35,6 +35,14 @@ The app stores preferences and working data in the browser's `localStorage`, sco
 
 The page also loads Tailwind CSS and the Inter font from external CDNs, so those presentation resources require network access; the app's HTML is hosted as a static file.
 
+## Quick visual check
+
+The app has a built-in light/dark theme toggle in the header. Switch themes and check the artifact form, result cards, comparison panels, upgrade planner, and GOOD import dialog at both desktop and narrow/mobile widths. Interactive controls should remain readable and keyboard focus should be visible in either theme.
+
+## Basic regression checks
+
+There is no package manager or automated test runner configured. When changing calculator behavior, manually verify 5-star roll validation and a +20 upgrade preview in the browser, then confirm saved data survives a reload. GOOD imports should be checked with both a typical equipped-artifact export and an export containing unequipped or repeated character/slot entries; the import dialog reports entries it skips or replaces.
+
 ## Credits & Attributions
 
 - **Theorycrafting & build references:** Character build recommendations and artifact evaluation benchmarks are inspired by community theorycrafting from [KeqingMains (KQM)](https://keqingmains.com/) and [Genshin-Build](https://genshin-builds.com/).

@@ -231,6 +231,7 @@
         <button type="button" id="themeToggle" class="px-3 py-2.5 rounded-xl text-xs font-bold bg-obsidian-900 text-slate-200 border border-slate-700 transition cursor-pointer icon-label" aria-pressed="false"><svg id="themeIcon" class="ui-icon" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"></svg><span id="themeLabel">Light theme</span></button>
       </div>
     </header>
+    <div id="storageStatus" class="hidden mb-4 rounded-xl border px-3 py-2 text-sm" role="status" aria-live="polite"></div>
 
     <!-- Character Preset Picker Card -->
     <section class="mt-6 bg-obsidian-900/90 border border-slate-800 rounded-2xl p-4 sm:p-5 shadow-xl">
@@ -970,7 +971,23 @@
       try {
         const customs = CHARACTER_LIST.filter(c => c.isUserCreated);
         window.localStorage.setItem(CUSTOM_CHARS_STORAGE_KEY, JSON.stringify(customs));
-      } catch (_) {}
+        return true;
+      } catch (error) {
+        reportStorageFailure(error);
+        return false;
+      }
+    }
+
+    function reportStorageFailure(error) {
+      const notice = document.getElementById('storageStatus');
+      if (!notice) {
+        console.warn('Browser storage is unavailable; changes may not persist.', error);
+        return;
+      }
+      notice.textContent = 'Browser storage is unavailable or full. Changes may not be saved; check your browser site-storage settings and free storage if needed.';
+      notice.className = 'mb-4 rounded-xl border border-amber-500/50 bg-amber-500/10 px-3 py-2 text-sm text-amber-800 dark:text-amber-200';
+      notice.classList.remove('hidden');
+      console.warn('Browser storage is unavailable; changes may not persist.', error);
     }
 
     const KQM_SLUGS = {
@@ -1588,7 +1605,11 @@ const savedBuilds = {};
         storeDraft();
         localStorage.setItem(APP_KEY, JSON.stringify({ v: 3, charId: state.charId, slot: state.slot, tm: state.targetBuildMode,
           tcv: state.targetCV, flat: state.weightFlatAt35, builds: savedBuilds, drafts, inventory: artifactInventory, meta: charMeta, imp: [...importedIds] }));
-      } catch (e) { /* storage unavailable */ }
+        return true;
+      } catch (error) {
+        reportStorageFailure(error);
+        return false;
+      }
     }
 
     function restoreApp() {
@@ -4105,6 +4126,9 @@ function applySets(a, b) {
       confirmImportGoBtn.classList.add('hidden');
       document.getElementById('importAllGoBtn').classList.add('hidden');
       parsedGoArtifactsByChar = {};
+      let ignoredUnlocated = 0;
+      let ignoredUnrecognizedSlots = 0;
+      let duplicateSlots = 0;
 
       let data;
       try {
@@ -4120,18 +4144,29 @@ function applySets(a, b) {
         importGoError.classList.remove('hidden');
         return;
       }
+      if (data.artifacts.length === 0) {
+        importGoError.textContent = 'The "artifacts" array is empty.';
+        importGoError.classList.remove('hidden');
+        return;
+      }
 
       data.artifacts.forEach(art => {
-        if (!art || art.rarity !== 5 || !art.location) return;
+        if (!art || art.rarity !== 5) return;
+        if (!art.location) { ignoredUnlocated++; return; }
         const slot = GOOD_SLOT_MAP[art.slotKey];
-        if (!slot) return;
+        if (!slot) { ignoredUnrecognizedSlots++; return; }
         if (!parsedGoArtifactsByChar[art.location]) parsedGoArtifactsByChar[art.location] = {};
+        if (parsedGoArtifactsByChar[art.location][slot]) duplicateSlots++;
         parsedGoArtifactsByChar[art.location][slot] = art;
       });
 
       const charKeys = Object.keys(parsedGoArtifactsByChar).sort();
       if (charKeys.length === 0) {
+        const details = [];
+        if (ignoredUnlocated) details.push(`${ignoredUnlocated} unequipped 5★ artifact(s) were ignored`);
+        if (ignoredUnrecognizedSlots) details.push(`${ignoredUnrecognizedSlots} artifact(s) had unrecognized slots`);
         importGoError.textContent = 'No equipped 5★ artifacts found (artifacts must have a "location" character in your GOOD export).';
+        if (details.length) importGoError.textContent += ` ${details.join('; ')}.`;
         importGoError.classList.remove('hidden');
         return;
       }
@@ -4145,7 +4180,11 @@ function applySets(a, b) {
       const allBtn = document.getElementById('importAllGoBtn');
       allBtn.classList.remove('hidden');
       allBtn.textContent = `Import All ${charKeys.length} Characters`;
-      importGoSuccess.textContent = `Found ${charKeys.length} character(s) with equipped 5★ artifacts. Import one below, or import them all at once.`;
+      const diagnostics = [];
+      if (ignoredUnlocated) diagnostics.push(`${ignoredUnlocated} unequipped 5★ artifact(s) ignored`);
+      if (ignoredUnrecognizedSlots) diagnostics.push(`${ignoredUnrecognizedSlots} artifact(s) with unrecognized slots ignored`);
+      if (duplicateSlots) diagnostics.push(`${duplicateSlots} duplicate character/slot entry/entries; the last entry will be used`);
+      importGoSuccess.textContent = `Found ${charKeys.length} character(s) with equipped 5★ artifacts. Import one below, or import them all at once.${diagnostics.length ? ` ${diagnostics.join('; ')}.` : ''}`;
       importGoSuccess.classList.remove('hidden');
     }
 
