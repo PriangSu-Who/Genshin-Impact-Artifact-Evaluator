@@ -2383,7 +2383,7 @@ function applySets(a, b) {
         const id = b.dataset.qs;
         if (id === 'all') applySets(rs[0].set, is2 ? (rs[1] ? rs[1].set : state.setB) : state.setB);
         else if (!is2) applySets(id, state.setB);
-        else if (rs.includes(state.setA) && state.setA !== id) applySets(state.setA, id);
+        else if (rs.some(option => option.set === state.setA) && state.setA !== id) applySets(state.setA, id);
         else applySets(id, state.setB);
       }));
       artifactSetSelect.innerHTML = setOptionsHtml(state.setA, recSets);
