@@ -303,6 +303,7 @@
           <div id="externalGuideLinks" class="flex items-center gap-2"></div>
         </div>
       </div>
+      <div id="characterBuildVisual" class="hidden mt-3 max-w-2xl" aria-label="Character build guide preview"></div>
     </section>
 
     <!-- Main 2-Column Workspace -->
@@ -1134,6 +1135,17 @@
       dendro:  ['rgba(16, 185, 129, 0.16)', 'rgba(132, 204, 22, 0.09)'],
       cryo:    ['rgba(34, 211, 238, 0.16)', 'rgba(125, 211, 252, 0.10)'],
       geo:     ['rgba(245, 158, 11, 0.17)', 'rgba(234, 179, 8, 0.10)'],
+    };
+
+    const ELEMENT_ART = {
+      all: ['rgba(245,158,11,.3)', 'rgba(30,41,59,.95)'],
+      pyro: ['rgba(244,63,94,.32)', 'rgba(69,10,10,.95)'],
+      hydro: ['rgba(56,189,248,.32)', 'rgba(8,47,73,.95)'],
+      anemo: ['rgba(45,212,191,.30)', 'rgba(4,47,46,.95)'],
+      electro: ['rgba(168,85,247,.34)', 'rgba(46,16,101,.95)'],
+      dendro: ['rgba(16,185,129,.32)', 'rgba(6,78,59,.95)'],
+      cryo: ['rgba(34,211,238,.32)', 'rgba(8,47,73,.95)'],
+      geo: ['rgba(245,158,11,.34)', 'rgba(69,26,3,.95)'],
     };
 
     const ARTIFACT_SETS = [
@@ -2301,6 +2313,25 @@ const EL_COLORS = { anemo: '#2dd4bf', geo: '#fbbf24', electro: '#c084fc', dendro
           </a>
         `;
       }
+
+      renderCharacterBuildVisual(activeChar);
+    }
+
+    function renderCharacterBuildVisual(charObj) {
+      const container = document.getElementById('characterBuildVisual');
+      if (!container) return;
+      const slug = KQM_SLUGS[charObj.id];
+      if (charObj.id === 'custom' || charObj.isUserCreated) {
+        container.innerHTML = '';
+        container.classList.add('hidden');
+        return;
+      }
+      const url = slug ? `https://keqingmains.com/q/${slug}-quickguide/` : `https://keqingmains.com/?s=${encodeURIComponent(charObj.name)}`;
+      const guideName = slug ? 'KQM Quick Guide' : 'Search KQM guides';
+      const art = ELEMENT_ART[charObj.el] || ELEMENT_ART.all;
+      const initials = charObj.name.split(/\s+/).map(part => part[0]).join('').slice(0, 2).toUpperCase();
+      container.innerHTML = `<a href="${url}" target="_blank" rel="noopener noreferrer" class="group relative block overflow-hidden rounded-xl border border-slate-700 bg-obsidian-950 transition hover:border-amber-400/60 focus-visible:outline focus-visible:outline-2 focus-visible:outline-amber-300" aria-label="Open ${escapeHTML(charObj.name)} ${escapeHTML(guideName)}"><div class="absolute inset-0" style="background:radial-gradient(ellipse at 75% 35%, ${art[0]}, transparent 64%),linear-gradient(135deg,${art[1]},#090c14 75%)"></div><div class="relative flex min-h-36 items-center justify-between gap-3 p-4"><div class="min-w-0"><div class="text-[10px] font-bold uppercase tracking-[.2em] text-amber-300">${escapeHTML(charObj.el)} · ${charObj.rarity || 5}★ ${escapeHTML(charObj.weapon ? charObj.weapon : '')}</div><div class="mt-2 text-xl font-extrabold text-white">${escapeHTML(charObj.name)}</div><div class="mt-1 text-xs text-slate-300">${escapeHTML(charObj.role || 'Character build guide')}</div><div class="mt-3 inline-flex rounded-lg border border-amber-400/40 bg-amber-500/10 px-2.5 py-1.5 text-[11px] font-bold text-amber-200">${escapeHTML(guideName)} ↗</div></div><div class="flex h-20 w-20 shrink-0 items-center justify-center rounded-full border border-white/15 bg-white/5 text-3xl font-black text-white/85 shadow-xl" aria-hidden="true">${escapeHTML(initials)}</div></div><div class="relative border-t border-white/10 px-4 py-2 text-[10px] text-slate-400">Open ${escapeHTML(charObj.name)}'s guide for the full build infographic and details.</div></a>`;
+      container.classList.remove('hidden');
     }
 
 function setOptionsHtml(sel, recSets) {
