@@ -34,3 +34,10 @@ This is a static site and does not require a build pipeline:
 The app stores preferences and working data in the browser's `localStorage`, scoped to the site origin (and browser profile). This includes artifact/build data, drafts, custom characters, and the theme preference. Data is not synchronized between browsers or devices and is not included in the repository. Clearing site data, using private browsing, or changing the origin (for example, from `file://` to a GitHub Pages URL) can make previously saved data unavailable. Export or otherwise back up important data before clearing browser storage. GOOD JSON import reads the file/pasted content in the page; imported data is saved locally by the app.
 
 The page also loads Tailwind CSS and the Inter font from external CDNs, so those presentation resources require network access; the app's HTML is hosted as a static file.
+
+## Credits & Attributions
+
+- **Theorycrafting & build references:** Character build recommendations and artifact evaluation benchmarks are inspired by community theorycrafting from [KeqingMains (KQM)](https://keqingmains.com/) and [Genshin-Build](https://genshin-builds.com/).
+- **GOOD JSON format:** Compatible with the Genshin Open Object Description (GOOD) import standard created by [Genshin Optimizer](https://frzyc.github.io/genshin-optimizer/).
+- **UI & typography:** Styled with [Tailwind CSS](https://tailwindcss.com/) (MIT License) and the [Inter](https://rsms.me/inter/) typeface (SIL Open Font License 1.1).
+- **Disclaimer:** *Genshin Impact*, character names, and artifact names are trademarks of Cognosphere Pte. Ltd. / HoYoverse. This is an independent fan-made utility and is not affiliated with or endorsed by HoYoverse.
