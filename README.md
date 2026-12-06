@@ -1,8 +1,8 @@
-# Genshin Impact Artifact Evaluator
+# Genshin Impact Artifact & Build Planner
 
 [![GitHub Pages](https://img.shields.io/badge/demo-GitHub%20Pages-222?logo=github)](https://priangsu-who.github.io/Genshin-Impact-Artifact-Evaluator/)
 
-This is a free, browser-based companion for deciding whether a Genshin Impact 5-star artifact is worth keeping, upgrading, or equipping. Enter an artifact's details to see its Crit Value (CV), useful Roll Value (RV), possible substat rolls, and character-specific context. You can also plan upgrades, compare saved pieces, review a character build, and import equipped artifacts from a Genshin Optimizer (GOOD) export.
+An independent, browser-based companion for Genshin Impact players. Evaluate artifacts, preview upgrades, compare character builds, and plan talent-book crafting—all in one place. Enter an artifact's details to see its Crit Value (CV), useful Roll Value (RV), possible substat rolls, and character-specific context. Import equipped artifacts from a Genshin Optimizer (GOOD) export to get started with your existing builds.
 
 The app is a static website: there is no account or backend. Open the live [GitHub Pages app](https://priangsu-who.github.io/Genshin-Impact-Artifact-Evaluator/) or run `index.html` locally. Your saved data stays in your browser.
 
