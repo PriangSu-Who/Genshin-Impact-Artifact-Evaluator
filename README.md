@@ -1,6 +1,10 @@
-# Genshin Impact 5-Star Artifact Evaluator
+# Genshin Impact Artifact Evaluator
 
-A single-page, browser-based tool for evaluating Genshin Impact 5-star artifacts, planning upgrades, and reviewing equipped builds. The app runs from `index.html`; no build step or server-side account is required.
+[![GitHub Pages](https://img.shields.io/badge/demo-GitHub%20Pages-222?logo=github)](https://priangsu-who.github.io/Genshin-Impact-Artifact-Evaluator/)
+
+This is a free, browser-based companion for deciding whether a Genshin Impact 5-star artifact is worth keeping, upgrading, or equipping. Enter an artifact's details to see its Crit Value (CV), useful Roll Value (RV), possible substat rolls, and character-specific context. You can also plan upgrades, compare saved pieces, review a character build, and import equipped artifacts from a Genshin Optimizer (GOOD) export.
+
+The app is a static website: there is no account or backend. Open the live [GitHub Pages app](https://priangsu-who.github.io/Genshin-Impact-Artifact-Evaluator/) or run `index.html` locally. Your saved data stays in your browser.
 
 > **Quick tip:** Start with **New Artifact (+0)** for a fresh drop, or **Leveled (+4 to +20)** for one you have already upgraded.
 
@@ -16,30 +20,50 @@ A single-page, browser-based tool for evaluating Genshin Impact 5-star artifacts
 - Import equipped artifacts from a Genshin Optimizer (GOOD) JSON export.
 - Add custom characters and choose a light or dark theme.
 
+## Getting started
+
+1. Open the [live app](https://priangsu-who.github.io/Genshin-Impact-Artifact-Evaluator/) or follow [Run locally](#run-locally).
+2. Select a character if you want character-specific recommendations. You can leave the default selection for a general artifact evaluation.
+3. Choose **New Artifact (+0)** for a fresh artifact, or **Leveled (+4 to +20)** for one that has already been upgraded.
+4. Choose the artifact slot, main stat, set, and starting substat count when prompted. Enter the artifact's four substats and their displayed values.
+5. Review the evaluation and decide whether to save it, compare it with another piece, or plan an upgrade.
+
 ## Quick tutorial
 
-1. **Choose a character.** Select a character preset near the top of the page, or keep the default if you only want a general artifact check. The preset helps tailor useful-substat and build recommendations.
-2. **Choose the artifact workflow.** Select **New Artifact (+0)** for a fresh piece, or **Leveled (+4 to +20)** for an artifact that already has upgrades. Choose its slot, main stat, set, and whether it started with three or four substats when those controls are shown.
-3. **Enter its substats.** For each of the four substat rows, choose the stat and enter its displayed value. Use the row controls to adjust values, and mark useful stats as appropriate. The page updates the evaluation as you edit.
-4. **Read the result.** Review CV, useful RV, roll-validity feedback, and the character/build context. For a fresh artifact, the +4 preview and CV odds can help decide whether to keep leveling it.
-5. **Plan or simulate upgrades.** For a leveled piece with remaining upgrades, use the upgrade planner or enable the roll simulator to preview possible outcomes up to +20. Simulation is a preview; apply it to the editor only when you want to use those projected values.
-6. **Save and compare.** Save a piece to the character build or artifact inventory, then use the comparison tools to weigh candidates. Work is autosaved in this browser's local storage.
+1. **Choose a character.** Select a character preset near the top of the page. It tailors useful-substat and build recommendations. For a general check, keep the default.
+2. **Choose the artifact workflow.** Select **New Artifact (+0)** for a fresh drop or **Leveled (+4 to +20)** for a piece that already has upgrades. Choose its slot, main stat, set, and whether it started with three or four substats when asked.
+3. **Enter the artifact's stats.** Select each substat and enter the value shown in-game. The evaluation updates as you edit.
+4. **Understand the result.** Check CV, useful RV, roll-validity feedback, and character/build context. For a fresh piece, the +4 preview and CV odds can help judge whether to continue investing.
+5. **Plan upgrades if useful.** Use the upgrade planner or simulator to preview possible rolls up to +20. A simulation is only a preview; apply projected values to the editor only if you choose to.
+6. **Save or compare.** Save artifacts to a character build or inventory, then use the comparison tools to compare candidates. Changes are automatically saved in this browser.
 
-**Already have your artifacts in Genshin Optimizer?** Choose **Import GOOD**, paste or select a GOOD JSON export, then choose a character to import. Only equipped 5-star artifacts with recognized slots are imported; the dialog reports skipped or duplicate entries. Review the imported build before relying on its evaluation.
+### Import artifacts from Genshin Optimizer
+
+Export your data as GOOD JSON from Genshin Optimizer. In the app, choose **Import GOOD**, provide the JSON file or its contents as prompted, and select the character to import. The importer accepts equipped 5-star artifacts with recognized slots; it reports entries it skips or duplicates. Review the imported build and its artifact values after import.
 
 ## Run locally
 
 1. Download or clone this repository.
-2. Open `index.html` directly in a modern browser, or serve the project directory with any static-file server.
-3. Use the controls in the page to select a character and artifact, enter its stats, and review the evaluation or upgrade preview.
+2. Open `index.html` in a modern browser. Alternatively, serve the repository folder with any static-file server and open its local URL.
+3. Follow [Getting started](#getting-started) to enter and evaluate an artifact.
 
-Some browser features may behave differently when opening a file directly (`file://`). If local persistence or browser security restrictions cause problems, serve the folder over localhost instead.
+Opening the file directly (`file://`) is the quickest option. If the browser restricts local storage or another feature, serve the folder over localhost instead. Tailwind CSS and Inter are loaded from external CDNs, so an internet connection is needed for the intended styling and typography.
+
+## Deploy with GitHub Pages
+
+This is a static site: publish the repository's root from the `main` branch in **Settings → Pages**, or use the repository's configured Pages workflow if one is added later. Once deployed, the app is available at the Pages URL; no backend, secrets, or build step are needed. Changes pushed to the publishing source become public, so review the diff before publishing.
+
+## Project structure
+
+- `index.html` — complete app: UI, data, styles, and browser-side logic.
+- `README.md` — setup, feature, storage, and attribution notes.
+- `.gitignore` — excludes common local OS/editor files.
 
 ## Browser storage and privacy
 
 The app stores preferences and working data in the browser's `localStorage`, scoped to the site origin (and browser profile). This includes artifact/build data, drafts, custom characters, and the theme preference. Data is not synchronized between browsers or devices and is not included in the repository. Clearing site data, using private browsing, or changing the origin (for example, from `file://` to a GitHub Pages URL) can make previously saved data unavailable. Export or otherwise back up important data before clearing browser storage. GOOD JSON import reads the file/pasted content in the page; imported data is saved locally by the app.
 
-The page also loads Tailwind CSS and the Inter font from external CDNs, so those presentation resources require network access; the app's HTML is hosted as a static file.
+The app uses different storage for each browser profile and site origin. For example, data saved while running the local file may not appear on the GitHub Pages site. Private browsing and clearing site data can remove saved information. Export or otherwise back up anything important before clearing browser data. Imported GOOD data is handled in the page and saved locally; it is not uploaded to an app account.
 
 ## Quick visual check
 
